@@ -1912,3 +1912,18 @@ body:has(.lightbox.is-open) .wa-float { display: none; }
   .wa-float svg { width: 28px; height: 28px; }
   .wa-float-label { display: none; }
 }
+
+/* ============================================================
+   COMPACT PAGE TITLES (project pages and blog posts)
+   ============================================================ */
+.cat-hero:has(.back-link) h1 {
+  font-size: clamp(30px, 4.4vw, 54px);
+  line-height: 1.15;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.cat-hero:has(.blog-meta) h1 {
+  flex: 0 0 100%;
+  font-size: clamp(24px, 3.1vw, 40px);
+  line-height: 1.2;
+}
