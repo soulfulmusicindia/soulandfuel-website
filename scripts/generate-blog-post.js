@@ -187,6 +187,7 @@ function renderPostHtml({ title, slug, category, excerpt, readMinutes, tags, bod
         <li><a href="work-interior-architecture.html">Interior &amp; Architecture</a></li>
         <li><a href="work-travel-films.html">Travel Films</a></li>
         <li><a href="work-corporate-films.html">Corporate Films</a></li>
+        <li><a href="services.html">Services</a></li>
         <li><a href="blog.html" class="is-active">Blog</a></li>
         <li><a href="about.html">About</a></li>
         <li><a href="contact.html">Contact</a></li>
@@ -233,6 +234,7 @@ ${tagsHtml}
         <li><a href="work-interior-architecture.html">Interior &amp; Architecture</a></li>
         <li><a href="work-travel-films.html">Travel Films</a></li>
         <li><a href="work-corporate-films.html">Corporate Films</a></li>
+        <li><a href="services.html">Services</a></li>
         <li><a href="blog.html">Blog</a></li>
         <li><a href="about.html">About</a></li>
         <li><a href="contact.html">Contact</a></li>
