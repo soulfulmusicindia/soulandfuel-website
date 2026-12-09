@@ -1,4 +1,6 @@
 node_modules/
 package.json
 package-lock.json
+# local tool settings and private service config
 /.cl*/
+scripts/writer.config.json

@@ -1,13 +1,15 @@
 // Generates one new Soul & Fuel blog post every time it's run:
-// 1. Asks the writing service for an original post about interior/architecture photography,
-//    videography or related craft, avoiding topics already covered.
+// 1. Asks the writing service for an original post about interior/architecture
+//    photography, videography or related craft, avoiding topics already covered.
 // 2. Renders a static blog-<slug>.html page (same shape as the hand-written
 //    posts) using an existing portfolio photo as the header image.
 // 3. Inserts a new card into blog.html, adds the URL to sitemap.xml, and
 //    records the post in blog-history.json so future runs don't repeat it.
 //
-// Run manually with:  WRITER_API_KEY=... node scripts/generate-blog-post.js
-// Run automatically by .github/workflows/blog-auto-post.yml every 2 days.
+// Run manually with:  node scripts/generate-blog-post.js
+// Service details (apiUrl, apiKey, model, versionHeader, version) live in
+// scripts/writer.config.json, which is kept on the local machine only and is
+// never committed (see .gitignore). WRITER_API_KEY overrides the key if set.
 
 const fs = require("fs");
 const path = require("path");
@@ -17,7 +19,19 @@ const HISTORY_PATH = path.join(ROOT, "blog-history.json");
 const BLOG_INDEX_PATH = path.join(ROOT, "blog.html");
 const SITEMAP_PATH = path.join(ROOT, "sitemap.xml");
 const SITE_URL = "https://www.soulandfuel.com";
-const MODEL = process.env.WRITER_MODEL;
+const CONFIG_PATH = path.join(__dirname, "writer.config.json");
+
+function loadWriterConfig() {
+  if (!fs.existsSync(CONFIG_PATH)) {
+    throw new Error("scripts/writer.config.json not found. Create it on this machine (it is not committed).");
+  }
+  const cfg = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+  cfg.apiKey = process.env.WRITER_API_KEY || cfg.apiKey;
+  for (const k of ["apiUrl", "apiKey", "model"]) {
+    if (!cfg[k]) throw new Error(`writer.config.json is missing "${k}".`);
+  }
+  return cfg;
+}
 
 // Known-good cover photos already used as project covers on the site —
 // a safe, curated pool so the generator never picks a bad crop or a
@@ -78,10 +92,7 @@ function pickImage(history) {
 }
 
 async function generatePostContent(history) {
-  const apiKey = process.env.WRITER_API_KEY;
-  if (!apiKey) {
-    throw new Error("WRITER_API_KEY is not set.");
-  }
+  const cfg = loadWriterConfig();
 
   const pastTitles = history.slice(0, 25).map((h) => `- ${h.title} (${h.category})`).join("\n") || "(none yet)";
   const lastCategory = history[0] ? history[0].category : "(none yet)";
@@ -111,15 +122,14 @@ Return a JSON object with exactly these fields:
 
 The body should have 5-7 paragraphs total across 2-3 h2 sections plus the opening paragraph, roughly 550-750 words all together. Be concrete: reference specific techniques, real trade-offs, and decisions a photographer/filmmaker actually makes, not abstract platitudes.`;
 
-  const res = await fetch(process.env.WRITER_API_URL, {
+  const headers = { "content-type": "application/json", "x-api-key": cfg.apiKey };
+  if (cfg.versionHeader && cfg.version) headers[cfg.versionHeader] = cfg.version;
+
+  const res = await fetch(cfg.apiUrl, {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": apiKey,
-      "x-client": "soulandfuel"
-    },
+    headers,
     body: JSON.stringify({
-      model: MODEL,
+      model: cfg.model,
       max_tokens: 4096,
       system,
       messages: [{ role: "user", content: user }]
