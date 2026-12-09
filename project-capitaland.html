@@ -27,25 +27,52 @@
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
- "@type": "ImageGallery",
- "name": "CapitaLand",
- "description": "Architecture photography of CapitaLand, a commercial project in Bengaluru — by Soul & Fuel.",
- "url": "https://www.soulandfuel.com/project-capitaland.html",
- "creator": {
-  "@id": "https://www.soulandfuel.com/#business",
-  "@type": "ProfessionalService",
-  "name": "Soul & Fuel Media"
- },
- "contentLocation": {
-  "@type": "Place",
-  "name": "Bengaluru"
- },
- "image": "https://www.soulandfuel.com/images/projects/capitaland/dsc5372_1.jpg"
+ "@graph": [
+  {
+   "@type": "ImageGallery",
+   "name": "CapitaLand",
+   "description": "Architecture photography of CapitaLand, a commercial project in Bengaluru — by Soul & Fuel.",
+   "url": "https://www.soulandfuel.com/project-capitaland.html",
+   "creator": {
+    "@id": "https://www.soulandfuel.com/#business",
+    "@type": "ProfessionalService",
+    "name": "Soul & Fuel Media"
+   },
+   "contentLocation": {
+    "@type": "Place",
+    "name": "Bengaluru"
+   },
+   "image": "https://www.soulandfuel.com/images/projects/capitaland/dsc5372_1.jpg",
+   "genre": "Commercial interior photography"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.soulandfuel.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Interior & Architecture",
+     "item": "https://www.soulandfuel.com/work-interior-architecture.html"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "CapitaLand",
+     "item": "https://www.soulandfuel.com/project-capitaland.html"
+    }
+   ]
+  }
+ ]
 }
 </script>
 </head>
 <body>
-</div>
 
 <header class="site-nav is-solid">
   <div class="wrap">

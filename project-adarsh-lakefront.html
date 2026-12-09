@@ -27,25 +27,57 @@
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
- "@type": "ImageGallery",
- "name": "Adarsh Lakefront",
- "description": "Interior photography of Adarsh Lakefront, a residential project in Bengaluru — by Soul & Fuel for Tesor Designs.",
- "url": "https://www.soulandfuel.com/project-adarsh-lakefront.html",
- "creator": {
-  "@id": "https://www.soulandfuel.com/#business",
-  "@type": "ProfessionalService",
-  "name": "Soul & Fuel Media"
- },
- "contentLocation": {
-  "@type": "Place",
-  "name": "Bengaluru"
- },
- "image": "https://www.soulandfuel.com/images/projects/adarsh-lakefront/dsc05992.jpg"
+ "@graph": [
+  {
+   "@type": "ImageGallery",
+   "name": "Adarsh Lakefront",
+   "description": "Interior photography of Adarsh Lakefront, a residential project in Bengaluru — by Soul & Fuel for Tesor Designs.",
+   "url": "https://www.soulandfuel.com/project-adarsh-lakefront.html",
+   "creator": {
+    "@id": "https://www.soulandfuel.com/#business",
+    "@type": "ProfessionalService",
+    "name": "Soul & Fuel Media"
+   },
+   "contentLocation": {
+    "@type": "Place",
+    "name": "Bengaluru"
+   },
+   "image": "https://www.soulandfuel.com/images/projects/adarsh-lakefront/dsc05992.jpg",
+   "contributor": {
+    "@type": "Organization",
+    "name": "Tesor Designs",
+    "description": "Interior design / architecture"
+   },
+   "genre": "Residential interior photography"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.soulandfuel.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Interior & Architecture",
+     "item": "https://www.soulandfuel.com/work-interior-architecture.html"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Adarsh Lakefront",
+     "item": "https://www.soulandfuel.com/project-adarsh-lakefront.html"
+    }
+   ]
+  }
+ ]
 }
 </script>
 </head>
 <body>
-</div>
 
 <header class="site-nav is-solid">
   <div class="wrap">

@@ -36,6 +36,8 @@
       "closes": "19:00"
     },
     "sameAs": [
+      "https://www.google.com/maps?cid=9039341772467293990",
+      "https://www.houzz.in/pro/soulandfuel/soul-and-fuel-media",
       "https://instagram.com/soulandfuel_media",
       "https://instagram.com/soulandfuel",
       "https://www.youtube.com/@SoulandFuel",

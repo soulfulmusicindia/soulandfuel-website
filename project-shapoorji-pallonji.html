@@ -27,25 +27,57 @@
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
- "@type": "ImageGallery",
- "name": "Shapoorji Pallonji",
- "description": "Interior photography of Shapoorji Pallonji, a residential project in Bengaluru — by Soul & Fuel for Style My Kona.",
- "url": "https://www.soulandfuel.com/project-shapoorji-pallonji.html",
- "creator": {
-  "@id": "https://www.soulandfuel.com/#business",
-  "@type": "ProfessionalService",
-  "name": "Soul & Fuel Media"
- },
- "contentLocation": {
-  "@type": "Place",
-  "name": "Bengaluru"
- },
- "image": "https://www.soulandfuel.com/images/projects/shapoorji-pallonji/dsc08344.jpg"
+ "@graph": [
+  {
+   "@type": "ImageGallery",
+   "name": "Shapoorji Pallonji",
+   "description": "Interior photography of Shapoorji Pallonji, a residential project in Bengaluru — by Soul & Fuel for Style My Kona.",
+   "url": "https://www.soulandfuel.com/project-shapoorji-pallonji.html",
+   "creator": {
+    "@id": "https://www.soulandfuel.com/#business",
+    "@type": "ProfessionalService",
+    "name": "Soul & Fuel Media"
+   },
+   "contentLocation": {
+    "@type": "Place",
+    "name": "Bengaluru"
+   },
+   "image": "https://www.soulandfuel.com/images/projects/shapoorji-pallonji/dsc08344.jpg",
+   "contributor": {
+    "@type": "Organization",
+    "name": "Style My Kona",
+    "description": "Interior design / architecture"
+   },
+   "genre": "Residential interior photography"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.soulandfuel.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Interior & Architecture",
+     "item": "https://www.soulandfuel.com/work-interior-architecture.html"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Shapoorji Pallonji",
+     "item": "https://www.soulandfuel.com/project-shapoorji-pallonji.html"
+    }
+   ]
+  }
+ ]
 }
 </script>
 </head>
 <body>
-</div>
 
 <header class="site-nav is-solid">
   <div class="wrap">

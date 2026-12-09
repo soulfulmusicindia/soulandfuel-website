@@ -27,25 +27,57 @@
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
- "@type": "ImageGallery",
- "name": "Subha White Waters",
- "description": "Interior and architecture photography of Subha White Waters, a commercial project in Bengaluru — by Soul & Fuel for Maysons.",
- "url": "https://www.soulandfuel.com/project-subha-white-waters.html",
- "creator": {
-  "@id": "https://www.soulandfuel.com/#business",
-  "@type": "ProfessionalService",
-  "name": "Soul & Fuel Media"
- },
- "contentLocation": {
-  "@type": "Place",
-  "name": "Bengaluru"
- },
- "image": "https://www.soulandfuel.com/images/projects/subha-white-waters/dji_20250906175615_0016_d.jpg"
+ "@graph": [
+  {
+   "@type": "ImageGallery",
+   "name": "Subha White Waters",
+   "description": "Interior and architecture photography of Subha White Waters, a commercial project in Bengaluru — by Soul & Fuel for Maysons.",
+   "url": "https://www.soulandfuel.com/project-subha-white-waters.html",
+   "creator": {
+    "@id": "https://www.soulandfuel.com/#business",
+    "@type": "ProfessionalService",
+    "name": "Soul & Fuel Media"
+   },
+   "contentLocation": {
+    "@type": "Place",
+    "name": "Bengaluru"
+   },
+   "image": "https://www.soulandfuel.com/images/projects/subha-white-waters/dji_20250906175615_0016_d.jpg",
+   "contributor": {
+    "@type": "Organization",
+    "name": "Maysons",
+    "description": "Interior design / architecture"
+   },
+   "genre": "Commercial interior photography"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.soulandfuel.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Interior & Architecture",
+     "item": "https://www.soulandfuel.com/work-interior-architecture.html"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Subha White Waters",
+     "item": "https://www.soulandfuel.com/project-subha-white-waters.html"
+    }
+   ]
+  }
+ ]
 }
 </script>
 </head>
 <body>
-</div>
 
 <header class="site-nav is-solid">
   <div class="wrap">

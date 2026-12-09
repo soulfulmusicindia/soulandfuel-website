@@ -27,25 +27,57 @@
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
- "@type": "ImageGallery",
- "name": "The Five Summits",
- "description": "Interior photography of The Five Summits, a residential project in Bengaluru — by Soul & Fuel for Style My Kona.",
- "url": "https://www.soulandfuel.com/project-five-summits.html",
- "creator": {
-  "@id": "https://www.soulandfuel.com/#business",
-  "@type": "ProfessionalService",
-  "name": "Soul & Fuel Media"
- },
- "contentLocation": {
-  "@type": "Place",
-  "name": "Bengaluru"
- },
- "image": "https://www.soulandfuel.com/images/projects/five-summits/dsc08052.jpg"
+ "@graph": [
+  {
+   "@type": "ImageGallery",
+   "name": "The Five Summits",
+   "description": "Interior photography of The Five Summits, a residential project in Bengaluru — by Soul & Fuel for Style My Kona.",
+   "url": "https://www.soulandfuel.com/project-five-summits.html",
+   "creator": {
+    "@id": "https://www.soulandfuel.com/#business",
+    "@type": "ProfessionalService",
+    "name": "Soul & Fuel Media"
+   },
+   "contentLocation": {
+    "@type": "Place",
+    "name": "Bengaluru"
+   },
+   "image": "https://www.soulandfuel.com/images/projects/five-summits/dsc08052.jpg",
+   "contributor": {
+    "@type": "Organization",
+    "name": "Style My Kona",
+    "description": "Interior design / architecture"
+   },
+   "genre": "Residential interior photography"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.soulandfuel.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Interior & Architecture",
+     "item": "https://www.soulandfuel.com/work-interior-architecture.html"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "The Five Summits",
+     "item": "https://www.soulandfuel.com/project-five-summits.html"
+    }
+   ]
+  }
+ ]
 }
 </script>
 </head>
 <body>
-</div>
 
 <header class="site-nav is-solid">
   <div class="wrap">
