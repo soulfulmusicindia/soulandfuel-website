@@ -28,7 +28,7 @@
       { "@type": "City", "name": "Bengaluru" },
       { "@type": "City", "name": "Mumbai" }
     ],
-    "priceRange": "$$",
+    "priceRange": "From ₹40,000",
     "openingHoursSpecification": {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
