@@ -1778,8 +1778,8 @@ body { animation: pageIn 0.6s var(--ease) both; }
 /* Blog: lists, sub-headings and sized images */
 .blog-article figure img, .blog-article .blog-hero-img { height: auto; }
 .blog-article .blog-hero-img { height: auto; aspect-ratio: 16 / 10; }
-.blog-article ul.body-copy { color: var(--ink); font-size: 17px; margin: 0 0 24px 1.2em; padding: 0; line-height: 1.75; }
-.blog-article ul.body-copy li { margin-bottom: 8px; }
+.blog-article ul.body-copy, .blog-article ol.body-copy { color: var(--ink); font-size: 17px; margin: 0 0 24px 1.2em; padding: 0; line-height: 1.75; }
+.blog-article ul.body-copy li, .blog-article ol.body-copy li { margin-bottom: 8px; }
 .blog-article h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 
 /* Blog: make in-text links clearly clickable */
