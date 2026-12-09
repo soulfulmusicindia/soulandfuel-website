@@ -41,7 +41,10 @@
       "https://instagram.com/soulandfuel_media",
       "https://instagram.com/soulandfuel",
       "https://www.youtube.com/@SoulandFuel",
-      "https://in.linkedin.com/in/mahesh91"
+      "https://in.linkedin.com/in/mahesh91",
+      "https://www.behance.net/soulandfuel",
+      "https://www.facebook.com/soulandfuel/",
+      "https://in.linkedin.com/company/soulandfuel"
     ],
     "founder": {
       "@type": "Person",
