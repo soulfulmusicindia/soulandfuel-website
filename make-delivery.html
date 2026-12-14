@@ -77,6 +77,18 @@
     text-transform: uppercase;
   }
   .maker-preview.is-off { opacity: 0.4; pointer-events: none; }
+  .maker-upload { margin: 4px 0 22px; padding: 18px; border: 1.5px dashed rgba(21, 20, 15, 0.25); border-radius: 2px; background: rgba(250, 248, 244, 0.6); }
+  .maker-upload > .t { display: block; font-family: var(--font-fuel); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate); margin-bottom: 10px; }
+  .maker-upload input[type=file] { width: 100%; font-size: 14px; }
+  .maker-thumb { display: none; max-width: 180px; max-height: 120px; margin-top: 12px; border-radius: 2px; }
+  .maker-status { font-size: 13px; color: var(--slate); margin-top: 10px; min-height: 18px; line-height: 1.5; }
+  .maker-status.is-ok { color: #2d6a3e; }
+  .maker-status.is-err { color: #b3341a; }
+  .maker-token { margin-top: 14px; }
+  .maker-token summary { cursor: pointer; font-family: var(--font-fuel); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ember); }
+  .maker-token ol { margin: 10px 0 0 18px; padding: 0; font-size: 13px; line-height: 1.6; color: var(--slate); }
+  .maker-token input { width: 100%; font-family: var(--font-body); font-size: 14px; padding: 10px 12px; margin-top: 10px; border: 1.5px solid rgba(21, 20, 15, 0.2); border-radius: 2px; background: var(--bone); color: var(--ink); }
+  .maker-token button { margin-top: 8px; font-size: 12px; text-decoration: underline; color: var(--slate); }
   @media (max-width: 540px) { .maker-link-row { flex-direction: column; } }
 </style>
 </head>
@@ -107,6 +119,24 @@
       <input type="url" id="f-cover" placeholder="https://www.soulandfuel.com/images/projects/.../cover.jpg">
       <span class="maker-fieldhint">A <strong>direct image link</strong> ending in .jpg/.png — e.g. right-click a photo on soulandfuel.com &rarr; <strong>Copy image address</strong>. Leave blank for a clean text-only layout. (Drive links won't work.)</span>
     </label>
+
+    <div class="maker-upload">
+      <span class="t">Or pick a cover photo from your computer</span>
+      <input type="file" id="f-file" accept="image/*">
+      <img class="maker-thumb" id="thumb" alt="Cover preview">
+      <p class="maker-status" id="up-status"></p>
+      <details class="maker-token" id="token-box">
+        <summary>One time setup: upload key</summary>
+        <ol>
+          <li>Open <strong>github.com/settings/personal-access-tokens/new</strong> and sign in.</li>
+          <li>Name it "delivery covers". Under <strong>Repository access</strong> choose <strong>Only select repositories</strong> and pick <strong>soulandfuel-website</strong>.</li>
+          <li>Under <strong>Permissions &rarr; Repository permissions</strong> set <strong>Contents</strong> to <strong>Read and write</strong>. Click Generate token and copy it.</li>
+          <li>Paste it below. It stays in this browser only and is never put in the link.</li>
+        </ol>
+        <input type="password" id="f-token" placeholder="Paste the token here" autocomplete="off">
+        <button type="button" id="forget-token">Forget the saved token</button>
+      </details>
+    </div>
   </form>
 
   <div class="maker-out">
@@ -173,6 +203,72 @@
     } else {
       document.execCommand("copy"); done();
     }
+  });
+
+  // ----- cover photo from this computer: resize, upload to the site repo, fill the cover URL -----
+  var REPO = "soulfulmusicindia/soulandfuel-website", BRANCH = "master", SITE = "https://www.soulandfuel.com";
+  var fileInput = document.getElementById("f-file"), thumb = document.getElementById("thumb");
+  var statusEl = document.getElementById("up-status"), tokenBox = document.getElementById("token-box");
+  var tokenIn = document.getElementById("f-token");
+  function getToken() { try { return localStorage.getItem("sf-gh-token") || ""; } catch (e) { return ""; } }
+  function setToken(v) { try { if (v) localStorage.setItem("sf-gh-token", v); else localStorage.removeItem("sf-gh-token"); } catch (e) {} }
+  if (getToken()) tokenIn.value = getToken();
+  tokenIn.addEventListener("input", function () { setToken(tokenIn.value.trim()); });
+  document.getElementById("forget-token").addEventListener("click", function () { setToken(""); tokenIn.value = ""; say("Token removed from this browser.", ""); });
+  function say(msg, cls) { statusEl.textContent = msg; statusEl.className = "maker-status" + (cls ? " is-" + cls : ""); }
+
+  function slugify(t) { return (t || "cover").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "cover"; }
+  function rid() { var a = new Uint8Array(4); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return b.toString(36); }).join("").slice(0, 6); }
+
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? resolve(b) : reject(new Error("Could not read that picture.")); }, "image/jpeg", 0.8);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That file could not be read as a picture. Try a JPG or PNG.")); };
+      img.src = url;
+    });
+  }
+  function toB64(blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(",")[1]); };
+      r.onerror = function () { reject(new Error("Could not read the picture.")); };
+      r.readAsDataURL(blob);
+    });
+  }
+
+  fileInput.addEventListener("change", function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    var token = getToken();
+    if (!token) { tokenBox.open = true; say("First do the one time setup below, paste your token, then choose the photo again.", "err"); fileInput.value = ""; return; }
+    say("Preparing the photo...", "");
+    var name = slugify(f.project.value) + "-" + rid() + ".jpg", blob;
+    shrink(file).then(function (b) {
+      blob = b; thumb.src = URL.createObjectURL(b); thumb.style.display = "block";
+      say("Uploading...", "");
+      return toB64(b);
+    }).then(function (b64) {
+      return fetch("https://api.github.com/repos/" + REPO + "/contents/images/covers/" + name, {
+        method: "PUT",
+        headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Add delivery cover " + name, content: b64, branch: BRANCH })
+      });
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) throw new Error("GitHub did not accept the token. Make a new one with Contents set to Read and write for soulandfuel-website.");
+      if (res.status === 404) throw new Error("GitHub could not find the repository for this token. Check that the token is for soulandfuel-website.");
+      if (!res.ok) throw new Error("Upload failed (" + res.status + "). Try again.");
+      f.cover.value = SITE + "/images/covers/" + name;
+      build();
+      say("Uploaded. The picture shows on the link after about a minute, once the site updates.", "ok");
+    }).catch(function (e) { say(e.message || "Something went wrong. Try again.", "err"); });
+    fileInput.value = "";
   });
 
   build();
