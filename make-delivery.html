@@ -103,7 +103,7 @@
 <section class="maker wrap">
   <span class="eyebrow">Internal tool</span>
   <h1>Create a delivery link</h1>
-  <p class="maker-intro">Fill these in, copy the link, and send it to your client. First set the Google Drive folder to <strong>Share &rarr; Anyone with the link &rarr; Viewer</strong>.</p>
+  <p class="maker-intro">Fill these in, press <strong>Create short link</strong>, and send the link to your client. It is short and shows your cover photo as the WhatsApp preview. First set the Google Drive folder to <strong>Share &rarr; Anyone with the link &rarr; Viewer</strong>.</p>
 
   <form class="maker-form" id="maker" autocomplete="off">
     <label>Project name
@@ -121,7 +121,7 @@
     </label>
 
     <div class="maker-upload">
-      <span class="t">Or pick a cover photo from your computer</span>
+      <span class="t">Cover photo from your computer</span>
       <input type="file" id="f-file" accept="image/*">
       <img class="maker-thumb" id="thumb" alt="Cover preview">
       <p class="maker-status" id="up-status"></p>
@@ -140,92 +140,68 @@
   </form>
 
   <div class="maker-out">
-    <label for="out-link">Shareable link</label>
+    <button class="btn" id="create-btn" type="button">Create short link</button>
+    <p class="maker-status" id="create-status"></p>
+    <label for="out-link" style="margin-top:18px">Short link for your client</label>
     <div class="maker-link-row">
-      <input type="text" id="out-link" readonly placeholder="Fill in project name + Drive link above">
+      <input type="text" id="out-link" readonly placeholder="Press Create short link">
       <button class="btn" id="copy-btn" type="button">Copy</button>
     </div>
     <p class="maker-hint" id="hint"></p>
-    <a class="maker-preview is-off" id="preview-link" href="#" target="_blank" rel="noopener">Open preview &rarr;</a>
+    <a class="maker-preview is-off" id="preview-link" href="#" target="_blank" rel="noopener">Open link &rarr;</a>
+    <details class="maker-token" style="margin-top:22px">
+      <summary>Long link (works without the upload key, no preview picture)</summary>
+      <div class="maker-link-row"><input type="text" id="long-link" readonly placeholder="Fill in project name + Drive link above"><button class="btn" id="long-copy" type="button">Copy</button></div>
+    </details>
   </div>
 </section>
 
 <script>
 (function () {
-  function utf8ToB64(str) {
-    return btoa(
-      encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (_, p) {
-        return String.fromCharCode("0x" + p);
-      })
-    );
-  }
-  var f = {
-    project: document.getElementById("f-project"),
-    client: document.getElementById("f-client"),
-    drive: document.getElementById("f-drive"),
-    cover: document.getElementById("f-cover")
-  };
-  var out = document.getElementById("out-link");
-  var preview = document.getElementById("preview-link");
-  var copyBtn = document.getElementById("copy-btn");
-  var hint = document.getElementById("hint");
-
-  function build() {
-    var data = {
-      project: f.project.value.trim(),
-      client: f.client.value.trim(),
-      drive: f.drive.value.trim()
-    };
-    if (f.cover.value.trim()) data.cover = f.cover.value.trim();
-
-    if (!data.project || !data.drive) {
-      out.value = "";
-      preview.classList.add("is-off");
-      hint.textContent = data.project || data.drive ? "Add both a project name and a Drive link to generate the link." : "";
-      return;
-    }
-    var link = location.origin + "/deliver.html#" + utf8ToB64(JSON.stringify(data));
-    out.value = link;
-    preview.href = link;
-    preview.classList.remove("is-off");
-    hint.textContent = "";
-  }
-
-  ["project", "client", "drive", "cover"].forEach(function (k) { f[k].addEventListener("input", build); });
-
-  copyBtn.addEventListener("click", function () {
-    if (!out.value) { hint.textContent = "Nothing to copy yet — fill in the fields above."; return; }
-    out.select();
-    out.setSelectionRange(0, 99999);
-    function done() { copyBtn.textContent = "Copied!"; setTimeout(function () { copyBtn.textContent = "Copy"; }, 1600); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(out.value).then(done, function () { document.execCommand("copy"); done(); });
-    } else {
-      document.execCommand("copy"); done();
-    }
-  });
-
-  // ----- cover photo from this computer: resize, upload to the site repo, fill the cover URL -----
   var REPO = "soulfulmusicindia/soulandfuel-website", BRANCH = "master", SITE = "https://www.soulandfuel.com";
-  var fileInput = document.getElementById("f-file"), thumb = document.getElementById("thumb");
-  var statusEl = document.getElementById("up-status"), tokenBox = document.getElementById("token-box");
-  var tokenIn = document.getElementById("f-token");
+  var f = { project: document.getElementById("f-project"), client: document.getElementById("f-client"), drive: document.getElementById("f-drive"), cover: document.getElementById("f-cover") };
+  var out = document.getElementById("out-link"), preview = document.getElementById("preview-link"), copyBtn = document.getElementById("copy-btn");
+  var hint = document.getElementById("hint"), createBtn = document.getElementById("create-btn"), createStatus = document.getElementById("create-status");
+  var longLink = document.getElementById("long-link"), longCopy = document.getElementById("long-copy");
+  var fileInput = document.getElementById("f-file"), thumb = document.getElementById("thumb"), statusEl = document.getElementById("up-status");
+  var tokenBox = document.getElementById("token-box"), tokenIn = document.getElementById("f-token");
+  var coverBlob = null;
+
+  function utf8ToB64(str) { return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (_, p) { return String.fromCharCode("0x" + p); })); }
+  function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function slugify(t) { return (t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "gallery"; }
+  function rid() { var a = new Uint8Array(4); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return b.toString(36); }).join("").slice(0, 5); }
+  function say(el, msg, cls) { el.textContent = msg; el.className = (el === createStatus || el === statusEl ? "maker-status" : "maker-hint") + (cls ? " is-" + cls : ""); }
   function getToken() { try { return localStorage.getItem("sf-gh-token") || ""; } catch (e) { return ""; } }
   function setToken(v) { try { if (v) localStorage.setItem("sf-gh-token", v); else localStorage.removeItem("sf-gh-token"); } catch (e) {} }
   if (getToken()) tokenIn.value = getToken();
   tokenIn.addEventListener("input", function () { setToken(tokenIn.value.trim()); });
-  document.getElementById("forget-token").addEventListener("click", function () { setToken(""); tokenIn.value = ""; say("Token removed from this browser.", ""); });
-  function say(msg, cls) { statusEl.textContent = msg; statusEl.className = "maker-status" + (cls ? " is-" + cls : ""); }
+  document.getElementById("forget-token").addEventListener("click", function () { setToken(""); tokenIn.value = ""; say(statusEl, "Token removed from this browser.", ""); });
 
-  function slugify(t) { return (t || "cover").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "cover"; }
-  function rid() { var a = new Uint8Array(4); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return b.toString(36); }).join("").slice(0, 6); }
+  // ----- the old long link (kept as a backup) -----
+  function buildLong() {
+    var data = { project: f.project.value.trim(), client: f.client.value.trim(), drive: f.drive.value.trim() };
+    if (f.cover.value.trim()) data.cover = f.cover.value.trim();
+    longLink.value = (data.project && data.drive) ? location.origin + "/deliver.html#" + utf8ToB64(JSON.stringify(data)) : "";
+  }
+  ["project", "client", "drive", "cover"].forEach(function (k) { f[k].addEventListener("input", buildLong); });
+  function copyFrom(input, btn) {
+    if (!input.value) return;
+    input.select(); input.setSelectionRange(0, 99999);
+    function done() { btn.textContent = "Copied!"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, function () { document.execCommand("copy"); done(); });
+    else { document.execCommand("copy"); done(); }
+  }
+  copyBtn.addEventListener("click", function () { copyFrom(out, copyBtn); });
+  longCopy.addEventListener("click", function () { copyFrom(longLink, longCopy); });
 
+  // ----- cover photo: pick from this computer, shrink it, keep it until Create is pressed -----
   function shrink(file) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
-        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
-        var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
         c.toBlob(function (b) { b ? resolve(b) : reject(new Error("Could not read that picture.")); }, "image/jpeg", 0.8);
@@ -234,44 +210,82 @@
       img.src = url;
     });
   }
-  function toB64(blob) {
-    return new Promise(function (resolve, reject) {
-      var r = new FileReader();
-      r.onload = function () { resolve(String(r.result).split(",")[1]); };
-      r.onerror = function () { reject(new Error("Could not read the picture.")); };
-      r.readAsDataURL(blob);
-    });
+  function blobB64(blob) {
+    return new Promise(function (resolve, reject) { var r = new FileReader(); r.onload = function () { resolve(String(r.result).split(",")[1]); }; r.onerror = function () { reject(new Error("Could not read the picture.")); }; r.readAsDataURL(blob); });
   }
-
   fileInput.addEventListener("change", function () {
     var file = fileInput.files && fileInput.files[0];
     if (!file) return;
-    var token = getToken();
-    if (!token) { tokenBox.open = true; say("First do the one time setup below, paste your token, then choose the photo again.", "err"); fileInput.value = ""; return; }
-    say("Preparing the photo...", "");
-    var name = slugify(f.project.value) + "-" + rid() + ".jpg", blob;
+    say(statusEl, "Preparing the photo...", "");
     shrink(file).then(function (b) {
-      blob = b; thumb.src = URL.createObjectURL(b); thumb.style.display = "block";
-      say("Uploading...", "");
-      return toB64(b);
-    }).then(function (b64) {
-      return fetch("https://api.github.com/repos/" + REPO + "/contents/images/covers/" + name, {
-        method: "PUT",
-        headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
-        body: JSON.stringify({ message: "Add delivery cover " + name, content: b64, branch: BRANCH })
-      });
+      coverBlob = b; thumb.src = URL.createObjectURL(b); thumb.style.display = "block";
+      say(statusEl, "Cover photo ready. It uploads when you press Create short link.", "ok");
+    }).catch(function (e) { coverBlob = null; thumb.style.display = "none"; say(statusEl, e.message, "err"); });
+  });
+
+  // ----- the delivery page that gets published -----
+  var EXPLORE = '<section class="explore">\n  <div class="wrap">\n    <div class="explore-head">\n      <span class="eyebrow">While you\'re here</span>\n      <h2 class="explore-title">More of our work</h2>\n      <p class="explore-dek">A few recent spaces we\'ve shot for designers and studios across India.</p>\n    </div>\n    <div class="explore-grid">\n      <a class="explore-card" href="/project-tata-promont.html"><img src="/images/projects/tata-promont/dsc06603.jpg" alt="Tata Promont" loading="lazy"><span class="explore-card-label">Tata Promont</span></a>\n      <a class="explore-card" href="/project-aikya.html"><img src="/images/projects/aikya/syzygy-02593.jpg" alt="Aikya" loading="lazy"><span class="explore-card-label">Aikya</span></a>\n      <a class="explore-card" href="/project-bunsik-cafe.html"><img src="/images/projects/bunsik-cafe/dsc07150.jpg" alt="Bunsik Cafe" loading="lazy"><span class="explore-card-label">Bunsik Cafe</span></a>\n      <a class="explore-card" href="/project-cobalt-manor.html"><img src="/images/projects/cobalt-manor/cover.jpg" alt="Cobalt Manor" loading="lazy"><span class="explore-card-label">Cobalt Manor</span></a>\n    </div>\n    <a class="explore-viewall" href="/work-interior-architecture.html">View the full portfolio &rarr;</a>\n    <div class="explore-nudges">\n      <div class="nudge"><h3>Get your project published</h3><p>Homes we\'ve shot have run in ELLE Decor, Good Homes &amp; more.</p><a href="/work-interior-architecture.html#featured">See our press &rarr;</a></div>\n      <div class="nudge"><h3>Tag us when you post</h3><p>Share these and tag us — we\'ll happily reshare to our audience.</p><a href="https://instagram.com/soulandfuel_media" target="_blank" rel="noopener">@soulandfuel_media &rarr;</a></div>\n      <div class="nudge"><h3>Planning your next shoot?</h3><p>Residential, hospitality or commercial — let\'s plan it.</p><a href="/contact.html">Get in touch &rarr;</a></div>\n    </div>\n  </div>\n</section>\n';
+  var FOOTER = '<footer class="site-footer">\n  <div class="wrap">\n    <div class="footer-grid">\n      <a href="/index.html" class="logo-mark"><img src="/images/logo/horizontal-black.png" alt="Soul & Fuel Media"></a>\n      <ul class="footer-links">\n        <li><a href="/work-interior-architecture.html">Interior &amp; Architecture</a></li>\n        <li><a href="/work-travel-films.html">Travel Films</a></li>\n        <li><a href="/work-corporate-films.html">Corporate Films</a></li>\n        <li><a href="/blog.html">Blog</a></li>\n        <li><a href="/about.html">About</a></li>\n        <li><a href="/contact.html">Contact</a></li>\n      </ul>\n    </div>\n    <div class="footer-bottom">\n      <span>&copy; <span data-year></span> Soul &amp; Fuel Media</span>\n      <span><a href="https://instagram.com/soulandfuel_media" target="_blank" rel="noopener">Instagram</a> &middot; <a href="https://www.youtube.com/@SoulandFuel/playlists" target="_blank" rel="noopener">YouTube</a> &middot; <a href="https://in.linkedin.com/in/mahesh91" target="_blank" rel="noopener">LinkedIn</a></span>\n    </div>\n  </div>\n</footer>\n';
+
+  function buildPage(o) {
+    var P = esc(o.project), C = esc(o.client), D = esc(o.drive), base = SITE + "/clients/" + o.slug + "/";
+    var coverSrc = o.coverUrl ? esc(o.coverUrl) : "";
+    var ogImage = coverSrc ? '<meta property="og:image" content="' + coverSrc + '">\n<meta property="og:image:alt" content="' + P + '">\n' : "";
+    var coverBlock = coverSrc ? '\n  <div class="deliver-cover"><img src="' + coverSrc + '" alt="' + P + ' — cover"></div>\n' : "";
+    var subBlock = C ? '<p class="deliver-sub">Prepared for ' + C + "</p>" : "";
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<meta name="robots" content="noindex, nofollow">\n' +
+      '<title>Your Gallery — ' + P + ' — Soul &amp; Fuel</title>\n<meta property="og:type" content="website">\n' +
+      '<meta property="og:title" content="' + P + ' — your gallery from Soul &amp; Fuel Media">\n' +
+      '<meta property="og:description" content="' + (C ? "Prepared for " + C + ". " : "") + 'Tap to view and download your full-resolution files.">\n' +
+      ogImage + '<meta property="og:url" content="' + base + '">\n<meta name="twitter:card" content="summary_large_image">\n' +
+      '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+      '<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,500&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">\n' +
+      '<link rel="stylesheet" href="/css/style.css">\n<meta name="theme-color" content="#f3ede3">\n<link rel="icon" href="/images/logo/mnemonic-black.png" type="image/png">\n</head>\n<body>\n\n' +
+      '<header class="deliver-nav">\n  <a href="/index.html" class="logo-mark" aria-label="Soul & Fuel Media home">\n    <img src="/images/logo/horizontal-black.png" alt="Soul & Fuel Media">\n  </a>\n</header>\n\n' +
+      '<section class="deliver wrap">\n  <span class="eyebrow">Client Delivery</span>\n  <h1 class="deliver-title">' + P + '</h1>\n  ' + subBlock + '\n' + coverBlock +
+      '  <p class="deliver-note">Your final edited photographs are ready — tap the button below to view and download your full-resolution files.</p>\n' +
+      '  <a class="btn deliver-btn" href="' + D + '" target="_blank" rel="noopener">View &amp; download your gallery &rarr;</a>\n' +
+      '  <p class="deliver-meta">Full resolution &middot; Delivered via Google Drive &middot; <span class="deliver-expiry">Link active for 15 days</span></p>\n' +
+      '  <p class="deliver-help">Please keep a backup of your files. Any trouble opening them? <a href="/contact.html">Get in touch</a> and we\'ll sort it out.</p>\n</section>\n\n' +
+      EXPLORE + '\n' + FOOTER + '\n<script src="/js/main.js" defer><\/script>\n</body>\n</html>\n';
+  }
+
+  function put(token, path, b64, msg) {
+    return fetch("https://api.github.com/repos/" + REPO + "/contents/" + path, {
+      method: "PUT",
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg, content: b64, branch: BRANCH })
     }).then(function (res) {
       if (res.status === 401 || res.status === 403) throw new Error("GitHub did not accept the token. Make a new one with Contents set to Read and write for soulandfuel-website.");
       if (res.status === 404) throw new Error("GitHub could not find the repository for this token. Check that the token is for soulandfuel-website.");
       if (!res.ok) throw new Error("Upload failed (" + res.status + "). Try again.");
-      f.cover.value = SITE + "/images/covers/" + name;
-      build();
-      say("Uploaded. The picture shows on the link after about a minute, once the site updates.", "ok");
-    }).catch(function (e) { say(e.message || "Something went wrong. Try again.", "err"); });
-    fileInput.value = "";
+    });
+  }
+
+  createBtn.addEventListener("click", function () {
+    var project = f.project.value.trim(), client = f.client.value.trim(), drive = f.drive.value.trim(), url = f.cover.value.trim();
+    if (!project || !drive) { say(createStatus, "Add a project name and a Google Drive link first.", "err"); return; }
+    if (!/^https:\/\//i.test(drive)) { say(createStatus, "The Drive link must start with https://", "err"); return; }
+    if (url && !/^https:\/\//i.test(url)) { say(createStatus, "The cover image link must start with https://", "err"); return; }
+    var token = getToken();
+    if (!token) { tokenBox.open = true; say(createStatus, "First do the one time setup below, paste your token, then press Create again.", "err"); tokenBox.scrollIntoView({ block: "center" }); return; }
+    createBtn.disabled = true; say(createStatus, "Creating the link...", "");
+    var slug = slugify(project) + "-" + rid(), base = SITE + "/clients/" + slug + "/";
+    var chain = Promise.resolve();
+    if (coverBlob) chain = blobB64(coverBlob).then(function (b64) { return put(token, "clients/" + slug + "/cover.jpg", b64, "Add delivery cover " + slug); });
+    chain.then(function () {
+      var html = buildPage({ project: project, client: client, drive: drive, slug: slug, coverUrl: coverBlob ? base + "cover.jpg" : url });
+      return put(token, "clients/" + slug + "/index.html", btoa(unescape(encodeURIComponent(html))), "Add delivery page " + slug);
+    }).then(function () {
+      out.value = base; preview.href = base; preview.classList.remove("is-off");
+      say(createStatus, "Created. The link starts working in about a minute or two, once the site updates.", "ok");
+      out.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(base).then(function () { say(hint, "Copied to your clipboard.", ""); }, function () {});
+    }).catch(function (e) { say(createStatus, e.message || "Something went wrong. Try again.", "err"); })
+      .then(function () { createBtn.disabled = false; });
   });
 
-  build();
+  buildLong();
 })();
 </script>
 <script src="js/main.js" defer></script>
